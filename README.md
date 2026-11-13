@@ -12,6 +12,8 @@ This repository accompanies:
 > Systematic Analysis of Penalty-Optimised Illumination Design for Tomographic Volumetric Additive Manufacturing via the Extendable Framework TVAM AID Using the Core Imaging Library. <br>
 > Additive Manufacturing. <br>
 
+![Graphical abstract showing the strcuture of the TVAM AID framework, graphs of the penalties of four approaches, and representative results for each approach.](./images/graphicalAbstract.jpg "Graphical Abstract")
+
 
 ## Approaches
 
@@ -114,16 +116,14 @@ The example notebooks provide the workflows used to generate the numerical resul
 
 
 ## Citation
-[To be updated following publication]
-
-If you use TVAM AID in your research, please include citations to **both** the software on Zenodo and the TVAM AID paper:
+If you use TVAM AID in your research, please include citations to **both** the TVAM AID paper and the software on Zenodo:
 > N. Pellizzon, R. Huber, J. Spangenberg and J. S. Jørgensen (2026) <br>
 > Systematic Analysis of Penalty-Optimised Illumination Design for Tomographic Volumetric Additive Manufacturing via the Extendable Framework TVAM AID Using the Core Imaging Library. <br>
 > Additive Manufacturing. <br>
-> **DOI:** <br>
-> **Code:** https://github.com/
+> **DOI:** https://doi.org/10.1016/j.addma.2026.105379<br>
+> **Code:** https://github.com/DTU-VAM/TVAM-AID<br>
 
 > N. Pellizzon, R. Huber, J. Spangenberg and J. S. Jørgensen (2026) <br>
 > Tomographic Volumetric Additive Manufacturing Adaptive Illumination Design (TVAM AID) <br>
 > Zenodo [software archive] <br>
-> **DOI:** https://doi.org/ <br>
+> **DOI:** https://zenodo.org/records/23040583<br>
