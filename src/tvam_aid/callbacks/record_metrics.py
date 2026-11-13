@@ -8,14 +8,16 @@ import numpy as np
 
 @dataclass(frozen=True)
 class RecordMetrics:
-    """Specify which optimisation metrics should be recorded."""
-
+    """
+    Configuration for recording metrics during optimisation.
+    
+    args:
+        names: names of the metrics to record
+    """
     names: tuple[str, ...] = (
         "IPDR",
         "PW",
-        "VER",
-        "MCC",
-        "SM",
+        "VER"
     )
 
     def build(
@@ -23,14 +25,23 @@ class RecordMetrics:
             target: Target,
             thresholds: Thresholds,
             tvamOperator: TVAMOperator):
-        """Create the CIL callback used to record the selected metrics."""
+        """
+        Build the CIL callback for recording optimisation metrics.
+
+        args:
+            target: target geometry with region definitions
+            thresholds: lower and upper dose thresholds
+            tvamOperator: forward and adjoint operators for dose computation
+
+        returns:
+            CIL callback for recording the selected metrics
+        """
         return _MetricsCallback(
             target = target,
             thresholds = thresholds,
             AT = tvamOperator.AT,
             names = self.names,
         )
-
 
 class _MetricsCallback(callbacks.Callback):
     """CIL callback for recording TVAM optimisation metrics."""

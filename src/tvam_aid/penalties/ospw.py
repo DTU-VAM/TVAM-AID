@@ -10,6 +10,16 @@ import numpy as np
 
 @dataclass(frozen=True)
 class OSPW:
+    """
+    One-sided penalty for violations of the target dose thresholds with an
+    additional penalty for high in-part dose values.
+
+    Extends OSP by introducing an additional penalty for in-part doses
+    exceeding the upper threshold by more than the specified tolerance width.
+
+    args:
+        w: dose tolerance above the upper threshold
+    """
     w: float
 
     def build(
@@ -17,6 +27,17 @@ class OSPW:
             tvamOperator: TVAMOperator,
             target: Target,
             thresholds: Thresholds):
+        """
+        Build the OSPW objective function for optimisation.
+
+        args:
+            tvamOperator: forward and adjoint operators for dose computation
+            target: target geometry and voxel region definitions
+            thresholds: lower and upper dose thresholds
+
+        returns:
+            CIL-compatible objective function implementing the OSPW penalty
+        """
         if self.w == 0.0:
             penalty = _OSPWZeroPenalty
         else:
@@ -30,6 +51,7 @@ class OSPW:
         )
 
 class _OSPWPenalty(LeastSquares):
+    """OSPW penalty function extending CIL's LeastSquares function."""
     def __init__(
             self,
             A: LinearOperator,
@@ -48,6 +70,7 @@ class _OSPWPenalty(LeastSquares):
         self.w = w
 
     def __call__(self, x):
+        """Evaluate the penalty for the given dose field."""
         recon = self.A.direct(x)
         y = self.A.direct(x)
         y.subtract(self.b, out = y)
@@ -77,6 +100,7 @@ class _OSPWPenalty(LeastSquares):
             return self.c * y.dot(wy)
 
     def gradient(self, x, out=None):
+        """Compute the penalty gradient."""
         if out is None:
             out = x * 0.0
 
@@ -110,6 +134,7 @@ class _OSPWPenalty(LeastSquares):
 
 
 class _OSPWZeroPenalty(LeastSquares):
+    """OSPW(w=0.0) penalty function extending CIL's LeastSquares function."""
     def __init__(
             self,
             A: LinearOperator,
@@ -127,8 +152,8 @@ class _OSPWZeroPenalty(LeastSquares):
         self.externalMask = regions.external
         self.w = w
 
-
     def __call__(self, x):
+        """Evaluate the penalty for the given dose field."""
         recon = self.A.direct(x)
         y = self.A.direct(x)
         y.subtract(self.b, out = y)
@@ -147,6 +172,7 @@ class _OSPWZeroPenalty(LeastSquares):
             return self.c * y.dot(wy)
 
     def gradient(self, x, out=None):
+        """Compute the penalty gradient."""
         if out is None:
             out = x * 0.0
 

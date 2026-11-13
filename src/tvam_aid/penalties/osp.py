@@ -10,11 +10,28 @@ import numpy as np
 
 @dataclass(frozen=True)
 class OSP:
+    """
+    One-sided penalty for violations of the target dose thresholds.
+
+    Penalises doses below the upper threshold in the in-part region and above
+    the lower threshold in the out-of-part region.
+    """
     def build(
             self,
             tvamOperator: TVAMOperator,
             target: Target,
             thresholds: Thresholds):
+        """
+        Build the OSP objective function for optimisation.
+
+        args:
+            tvamOperator: forward and adjoint operators for dose computation
+            target: target geometry and voxel region definitions
+            thresholds: lower and upper dose thresholds
+
+        returns:
+            CIL-compatible objective function implementing the OSP penalty
+        """
         thresholdTarget = _getThresholdTarget(target, thresholds)
         return _OSPPenalty(
             tvamOperator.AT, thresholdTarget,
@@ -22,6 +39,7 @@ class OSP:
         )
 
 class _OSPPenalty(LeastSquares):
+    """OSP penalty function extending CIL's LeastSquares function."""
     def __init__(
             self,
             A: LinearOperator,
@@ -38,6 +56,7 @@ class _OSPPenalty(LeastSquares):
         self.externalMask = regions.external
 
     def __call__(self, x):
+        """Evaluate the penalty for the given dose field."""
         recon = self.A.direct(x)
         y = self.A.direct(x)
         y.subtract(self.b, out = y)
@@ -66,6 +85,7 @@ class _OSPPenalty(LeastSquares):
             return self.c * y.dot(wy)
 
     def gradient(self, x, out=None):
+        """Compute the penalty gradient."""
         if out is None:
             out = x * 0.0
 

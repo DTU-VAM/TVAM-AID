@@ -10,20 +10,36 @@ import numpy as np
 
 @dataclass(frozen=True)
 class L2N:
-    """L2-norm penalties applied to the in-part and out-of-part regions."""
-    
+    """
+    L2-norm penalty for deviations from the target dose thresholds.
+
+    Penalises deviations from the prescribed dose in both the in-part and
+    out-of-part regions.
+    """
+
     def build(
             self,
             tvamOperator: TVAMOperator,
             target: Target,
             thresholds: Thresholds):
-        """Builds the CIL objective function for the L2N approach."""
+        """
+        Build the L2N objective function for optimisation.
+
+        args:
+            tvamOperator: forward and adjoint operators for dose computation
+            target: target geometry and voxel region definitions
+            thresholds: lower and upper dose thresholds
+
+        returns:
+            CIL-compatible objective function implementing the L2N penalty
+        """
         thresholdTarget = _getThresholdTarget(target, thresholds)
         return _L2NPenalty(
             tvamOperator.AT, thresholdTarget,
             thresholds, target.regions.external)
 
 class _L2NPenalty(LeastSquares):
+    """L2N penalty function extending CIL's LeastSquares function."""
     def __init__(
             self,
             A: LinearOperator,
@@ -36,6 +52,7 @@ class _L2NPenalty(LeastSquares):
         self.externalMask = externalMask
 
     def __call__(self, x):
+        """Evaluate the penalty for the given dose field."""
         y = self.A.direct(x)
         y.subtract(self.b, out = y)
 
@@ -48,6 +65,7 @@ class _L2NPenalty(LeastSquares):
             return self.c * y.dot(wy)
 
     def gradient(self, x, out=None):
+        """Compute the penalty gradient."""
         if out is None:
             out = x * 0.0
 
