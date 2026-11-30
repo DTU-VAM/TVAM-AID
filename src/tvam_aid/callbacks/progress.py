@@ -3,8 +3,13 @@ from cil.optimisation.utilities import callbacks
 
 @dataclass(frozen=True)
 class Progress:
-    """Display optimisation progress."""
+    """Configuration for displaying optimisation progress."""
 
     def build(self):
-        """Create the CIL progress callback."""
+        """
+        Build the CIL callback for displaying optimisation progress.
+
+        returns:
+            CIL progess callback
+        """
         return callbacks.ProgressCallback()

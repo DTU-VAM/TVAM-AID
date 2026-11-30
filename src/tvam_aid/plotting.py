@@ -12,7 +12,12 @@ from matplotlib.ticker import MaxNLocator
 import cmasher as cmr
 
 def showTarget(target: Target):
-    """Display the 2D or 3D target."""
+    """
+    Display a 2D target or an interactive viewer for a 3D target.
+    
+    args:
+        target: target geometry and voxel region definitions
+    """
     if target.image.array.ndim==2:
         show2D(target.image)
     elif target.image.array.ndim==3:
@@ -22,7 +27,21 @@ def plotAchievedDose2D(
         achievedDose: ImageData,
         target: Target,
         thresholds: Thresholds):
-    """Plot a 2D achieved dose field or 2D slice of an achieved dose field."""
+    """
+    Plot a 2D achieved dose field or 2D slice of an achieved dose field.
+
+    A 2D plot of an achieved dose field is displayed with the printing
+    thresholds marked on the colourbar; dose values above unity are displayed
+    using a second, separate colourbar.
+
+    args:
+        achievedDose: achieved dose field
+        target: target geometry and voxel region definitions
+        thresholds: lower and upper dose thresholds
+
+    returns:
+        Matplotlib figure and axes
+    """
     if achievedDose.ndim != 2:
         raise ValueError('plotAchievedDose2D requires 2D image data.')
 
@@ -76,12 +95,29 @@ def plotAchievedDose2D(
     return fig, ax
 
 def showAchievedDose3D(achievedDose: ImageData):
+    """
+    Display an interactive slice viewer for a 3D achieved dose field.
+
+    args:
+        achievedDose: achieved dose field
+    """
     display(islicer(achievedDose, direction=0))
 
 def plotHistogram(
         achievedDose: ImageData,
         target: Target,
         thresholds: Thresholds):
+    """
+    Plot the in-part and out-of-part dose distributions.
+
+    args:
+        achievedDose: achieved dose field
+        target: target geometry and voxel region definitions
+        thresholds: lower and upper dose thresholds
+
+    returns:
+        Matplotlib figure and axes
+    """
     c1 = 'salmon'
     c2 = 'lightsteelblue'
 
@@ -138,6 +174,18 @@ def plotMetricSensitivity(
         trimmedIPDR: np.ndarray,
         trimmedPW: np.ndarray,
         highlightedPercentage: float=None):
+    """
+    Plot the sensitivity of IPDR and PW to dose distribution trimming.
+
+    args:
+        trimmingPercentages: percentages removed from the distribution
+        trimmedIPDR: IPDR values at each trimming percentage
+        trimmedPW: PW values at each trimming percentage
+        highlightedPercentage: optional trimming percentage to highlight
+
+    returns:
+        Matplotlib figure and axes
+    """
     fig, ax = plt.subplots()
     ax.plot(trimmingPercentages, trimmedIPDR, label='IPDR')
     ax.plot(trimmingPercentages, trimmedPW, label='PW')
@@ -155,7 +203,16 @@ def plotMetricSensitivity(
     return fig, ax
 
 def plotPWSweep(PW: np.ndarray, thresholdValues: np.ndarray):
-    """Plot a Process Window (PW) colour map."""
+    """
+    Plot a PW map over a sweep of dose thresholds.
+    
+    args:
+        PW: 2D array of PW values
+        thresholdValues: dose threshold values defining the sweep
+
+    returns:
+        Matplolib figure and axes
+    """
     tickValues, levels = _getMetricMapTicksAndLevels(PW)
     cmap=cmr.fusion_r
     norm = colors.TwoSlopeNorm(
@@ -176,7 +233,16 @@ def plotPWSweep(PW: np.ndarray, thresholdValues: np.ndarray):
     return fig, ax
 
 def plotIPDRSweep(IPDR: np.ndarray, thresholdValues: np.ndarray):
-    """Plot an In-Part Dose Range (IPDR) colour map."""
+    """
+    Plot an IPDR map over a sweep of dose thresholds.
+    
+    args:
+        IPDR: 2D array of IPDR values
+        thresholdValues: dose threshold values defining the sweep
+
+    returns:
+        Matplolib figure and axes
+    """
     tickValues, levels = _getMetricMapTicksAndLevels(IPDR)
     cmap = cmr.get_sub_cmap(cmr.swamp_r, 0.1, 1.)
     norm = colors.Normalize(vmin=tickValues[0], vmax=tickValues[-1])
@@ -193,7 +259,16 @@ def plotIPDRSweep(IPDR: np.ndarray, thresholdValues: np.ndarray):
     return fig, ax
 
 def plotVERSweep(VER: np.ndarray, thresholdValues: np.ndarray):
-    """Plot a Voxel Error Rate (VER) colour map."""
+    """
+    Plot a VER map over a sweep of dose thresholds.
+    
+    args:
+        VER: 2D array of VER values
+        thresholdValues: dose threshold values defining the sweep
+
+    returns:
+        Matplolib figure and axes
+    """
     tickValues, levels = _getMetricMapTicksAndLevels(VER)
     cmap = cmr.get_sub_cmap(cmr.amethyst_r, 0.1, 1.)
     norm = colors.Normalize(vmin=tickValues[0], vmax=tickValues[-1])
@@ -210,6 +285,7 @@ def plotVERSweep(VER: np.ndarray, thresholdValues: np.ndarray):
     return fig, ax
 
 def _getMetricMapTicksAndLevels(metric: np.ndarray):
+    """Generate colourmap tick values and contour levels for a metric."""
     locator = MaxNLocator(nbins=5)
     tickValues = locator.tick_values(
         np.nanmin(metric),
@@ -227,6 +303,7 @@ def _plotMetricMap(
         levels: np.ndarray,
         cmap: Colormap,
         norm: Normalize):
+    """Plot a metric as a filled contour map over the dose thresholds."""
     fig, ax = plt.subplots()
 
     image = ax.contourf(
@@ -249,7 +326,17 @@ def plotSliceMetrics(
         achievedDose: ImageData,
         target: Target,
         alphas: list[float]):
-    """Plot PW and IPDR on a slice-by-slice basis for a 3D dose field."""
+    """
+    Plot untrimmed and trimmed PW and IPDR for each slice of a 3D dose field.
+    
+    args:
+        achievedDose: 3D achieved dose field
+        target: target geometry and voxel region definitions
+        alphas: total percentages to trim from the dose distributions
+    
+    returns:
+        Matplotlib figure and axes
+    """
     if achievedDose.ndim != 3:
         raise ValueError('plotSliceMetrics requires 3D image data.')
 

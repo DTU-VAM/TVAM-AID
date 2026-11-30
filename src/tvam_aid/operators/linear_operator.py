@@ -7,12 +7,32 @@ from tvam_aid.configuration import RunConfig
 
 @dataclass(frozen=True)
 class TVAMOperator:
-    """TVAM forward and adjoint linear operators."""
+    """
+    Container for the TVAM forward and adjoint linear operators.
+
+    attr:
+        A: forward projection operator
+        AT: adjoint (backprojection) operator
+    """
     A: LinearOperator
     AT: LinearOperator
     
 def createLinearOperator(target: Target, config: RunConfig = None):
-    """Create a TVAM linear forward operator and its adjoint."""
+    """
+    Create the TVAM linear forward projection operator and its adjoint.
+
+    Constructs the projection operator using the target geometry and run
+    configuration.
+
+    args:
+        target: target geometry with region definitions
+        config: run configuration specifying the projection angles and
+            computational device (cpu or gpu), uses the default configuration
+            if None
+
+    returns:
+        TVAMOperator containing the forward and adjoint operators
+    """
     if config is None:
         config = RunConfig()
         
@@ -48,7 +68,10 @@ def createLinearOperator(target: Target, config: RunConfig = None):
     return TVAMOperator(A, AT)
 
 def _getAcquisitionGeometry(target: Target, config: RunConfig):
-    """Get the parallel-beam acquisition geometry that descrives the target dimensionality and spatial discretisation."""
+    """
+    Create the parallel-beam acquisition geometry that describes the target
+    dimensionality and spatial discretisation.
+    """
     xDim = target.image.shape[-1]
     if target.image.ndim == 2:
         nVoxels = xDim*xDim
@@ -69,12 +92,13 @@ def _getAcquisitionGeometry(target: Target, config: RunConfig):
 
 class AdjointOperator(LinearOperator):
     """
-    Defines a new linear operator that swaps the operations of a given linear operator, e.g. for given linear operator $A$, the adjoint operator $B$ has operations $B = A^T$ and $B^T = A$.
+    Linear operator that exchanges the direct and adjoint operations.
+    
+    Wraps an existing CIL linear operator such that its direct operation is
+    the original adjoint, and vice versa.
 
-    Parameters
-    ----------
-
-    operator : A linear operater 
+    args:
+        operator: Linear operator whose operations are swapped
     """
     
     def __init__(self, operator: LinearOperator):
@@ -85,7 +109,9 @@ class AdjointOperator(LinearOperator):
         self.operator = operator
                 
     def direct(self, x, out=None):
+        """Apply the wrapped operator's adjoint operation."""
         return self.operator.adjoint(x, out=out)
         
     def adjoint(self, x, out=None):
+        """Apply the wrapped operator's direct operation."""
         return self.operator.direct(x, out=out)

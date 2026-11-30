@@ -4,19 +4,43 @@ import numpy as np
 
 @dataclass(frozen=True)
 class VoxelRegions:
-    """Voxel masks defining the in-part, out-of-part and external regions of the voxel array."""
+    """
+    Boolean masks defining regions of the printing domain.
+
+    attr:
+        inPart: voxels belonging to the target geometry
+        outPart: voxels outside of the target but within the printing domain
+        external: voxels outside of the circular printing domain
+    """
     inPart: np.ndarray
     outPart: np.ndarray
     external: np.ndarray
 
 @dataclass(frozen=True)
 class Target:
-    """Target geometry and its voxel-region masks."""
+    """
+    Container for the target geometry and voxel region definitions.
+
+    attr:
+        image: CIL image data representing the target geometry
+        regions: boolean masks defining the voxel regions
+    """
     image: ImageData
     regions: VoxelRegions
 
 def loadTargetGeometry(path: str):
-    """Load a binary target from a numpy file."""
+    """
+    Load a binary 2D or 3D target geometry from a NumPy file.
+
+    Creates the CIL image geometry and voxel region definitions used throughout
+    the optimisation.
+
+    args:
+        path: path to the NumPy (.npy) file containing the binary target
+
+    returns: 
+        Target containing the target geometry and voxel region definitions
+    """
     targetData = np.load(path).astype(float)
     
     _checkTargetIsBinary(targetData)
@@ -35,20 +59,22 @@ def loadTargetGeometry(path: str):
     return Target(image=image, regions=regions)
 
 def _checkTargetIsBinary(target: np.ndarray):
-    """Checks if the target array is binary."""
+    """Check the target array is binary."""
     if not np.all((target==0) | (target==1)):
         raise ValueError('Target must contain only binary values 0 and 1')
 
 def _checkTargetDimensions(target: np.ndarray):
-    """Checks if the target is 2D or 3D, and has a square x-y cross section"""
+    """Check the target dimension and square x-y cross section"""
     if target.ndim not in (2,3):
         raise ValueError('Target must be a 2D or 3D array')
         
     if target.shape[0] != target.shape[1]:
-            raise ValueError('Target cross section must have equal x and y dimensions')
+            raise ValueError(
+                'Target cross section must have equal x and y dimensions'
+            )
 
 def _getRegionMasks(array: np.ndarray):
-    """Get the masks for in-part, out-of-part, and external regions."""
+    """Create the in-part, out-of-part, and external region voxel masks."""
     circleMask = getCircleMask(array)
     regions = VoxelRegions(
         inPart = np.logical_and(array>0, circleMask),
@@ -58,7 +84,7 @@ def _getRegionMasks(array: np.ndarray):
     return regions
 
 def _getImageGeometry(array: np.ndarray):
-    """Get the image geometry that describes the target volume."""
+    """Create the CIL image geometry that describes the target volume."""
     xDim = array.shape[-1]
     if array.ndim == 2:
         nVoxels = xDim*xDim
@@ -81,15 +107,36 @@ def _getImageGeometry(array: np.ndarray):
         )
     return ig
 
-
 def clipToCircle(array: np.ndarray):
-    """Set values outside the circular printing domain to zero."""
+    """
+    Set values outside the circular printing domain to zero.
+
+    Assumes that the array given is the bounding box of the circular printing
+    domain.
+    
+    args:
+        array: 2D or 3D array to clip
+    
+    returns:
+        Copy of the array with external voxels set to zero
+    """
     clipped = array.copy()
-    clipped[~getCircleMask(array,order)] = 0
+    clipped[~getCircleMask(array)] = 0
     return clipped
 
 def getCircleMask(array: np.ndarray):
-    """Return a boolean mask for the circular printing domain."""
+    """
+    Create a boolean mask for the circular printing domain.
+
+    Assumes that the array given is the bounding box of the circular printing
+    domain.
+    
+    args:
+        array: 2D or 3D array defining the mask dimensions
+
+    returns:
+        Boolean array identifying voxels within the printing domain
+    """
     xDim = array.shape[-1]
     circleY, circleX = np.meshgrid(
             np.linspace(-1,1,xDim),

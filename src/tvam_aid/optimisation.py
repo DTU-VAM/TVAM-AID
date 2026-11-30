@@ -6,6 +6,12 @@ from tvam_aid.configuration import RunConfig
 import numpy as np
 
 def nonNegativityConstraint():
+    """
+    Create a CIL constraint enforcing non-negative projection intensities.
+
+    resturns:
+        CIL IndicatorBox with a lower bound of zero
+    """
     return(IndicatorBox(lower=0.0, upper=np.inf))
 
 def runOptimisation(
@@ -15,7 +21,23 @@ def runOptimisation(
         tvamOperator: TVAMOperator,
         config: RunConfig = None,
         callbacks: list = []):
-    """Solve the TVAM optimisation problem and return the illumination plan and achieved dose."""
+    """
+    Solve the TVAM optimisation problem using FISTA.
+    
+    args:
+        objective: objective funciton to minimise
+        constraint: contraint on the projection intensities
+        target: target geometry and voxel region definitions
+        tvamOperator: forward and adjoint operators for dose computation
+        config: run configuration specifying the projection angles and
+            computational device (cpu or gpu), uses the default configuration
+            if None 
+        callbacks: callbacks to be executed during optimisation
+    
+    returns:
+        Tuple containing the optimised illumination plan and corresponding
+        achieved dose field
+    """
     if config is None:
         config = RunConfig()
         
