@@ -81,11 +81,26 @@ The examples are configured to use an NVIDIA GPU via ASTRA and are computational
 
 ## Installation
 
-TVAM AID requires a working installation of CIL with the ASTRA projection plugin. This can be done by running:
+These installation instructions assume a working installation of `git` and `conda`, with the following versions verified:
+
+|                 | Linux  | Windows |
+|-----------------|--------|---------|
+| `git` version   | 2.43.0 | 2.33.0  |
+| `conda` version | 26.9.4 | 26.9.4  |
+
+
+TVAM AID requires a working installation of CIL with the ASTRA projection plugin. Creating a `conda` environment will CIL can be achieved by running:
+
 ```bash
-conda install -c conda-forge -c ccpi cil=24.2.0
+conda create -n tvam-aid
+conda activate tvam-aid
+conda install -c conda-forge -c ccpi cil=24.2.0 astra-toolbox
 ```
-For more information, please see [CIL installation instructions](https://github.com/TomographicImaging/CIL). Note that TVAM AID was developed and the results in the accompanying publication were generated using CIL 24.2.0. Once CIL and ASTRA are available in your active Python environment, then install TVAM AID.
+which will create an environment called `tvam-aid`, activate it, and install CIL and ASTRA.
+
+For more information, please see [CIL installation instructions](https://github.com/TomographicImaging/CIL). Note that TVAM AID was developed and the results in the accompanying publication were generated using CIL 24.2.0.
+
+Once CIL and ASTRA are available in your active Python environment, then install TVAM AID as detailed below.
 
 ### Standard installation
 ```bash
@@ -104,11 +119,11 @@ python -m pip install ".[notebooks]"
 ```
 
 ### For Development
-Clone this repository and install TVAM AID in editable mode (recommended when developing new penalties or extending the framework):
+Clone this repository and install TVAM AID in editable mode (recommended when developing new penalties or extending the framework) by including the flag `-e`, for example:
 ```bash
 git clone https://github.com/DTU-VAM/TVAM-AID.git
 cd TVAM-AID
-python -m pip install -e .
+python -m pip install -e ".[notebooks]"
 ```
 
 ## Reproducing the Paper Results
